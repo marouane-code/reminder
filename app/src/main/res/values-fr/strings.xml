@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EyeCare</string>
+    <string name="notification_channel_name">Rappels de médicaments</string>
+    <string name="notification_channel_description">Rappels précis pour vos médicaments et soins oculaires</string>
+    <string name="action_mark_taken">Marquer comme pris</string>
+    <string name="action_snooze">Reporter</string>
+    <string name="action_skip">Ignorer</string>
+</resources>

@@ -144,10 +144,15 @@ fun DoseAgendaCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onCardClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = if (isTaken) {
+                StatusTaken.copy(alpha = 0.05f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
         ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isTaken) 0.dp else 1.dp),
         border = BorderStroke(
             width = 1.dp,
             color = if (isTaken) {

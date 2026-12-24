@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.eyecare.app.domain.model.AppLanguage
 import com.eyecare.app.domain.model.AppSettings
+import com.eyecare.app.domain.model.AppTheme
 import com.eyecare.app.domain.model.ThemeMode
 import com.eyecare.app.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -25,6 +26,7 @@ class SettingsDataStore(
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val APP_THEME = stringPreferencesKey("app_theme")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
         val SNOOZE_MINUTES = intPreferencesKey("snooze_minutes")
@@ -37,11 +39,15 @@ class SettingsDataStore(
         val mode = prefs[Keys.THEME_MODE]?.let { raw ->
             runCatching { ThemeMode.valueOf(raw) }.getOrNull()
         } ?: ThemeMode.SYSTEM
+        val appTheme = prefs[Keys.APP_THEME]?.let { raw ->
+            runCatching { AppTheme.valueOf(raw) }.getOrNull()
+        } ?: AppTheme.OCEAN_TEAL
         val lang = prefs[Keys.APP_LANGUAGE]?.let { code ->
             AppLanguage.fromCode(code)
         } ?: AppLanguage.SYSTEM
         AppSettings(
             themeMode = mode,
+            appTheme = appTheme,
             appLanguage = lang,
             remindersEnabled = prefs[Keys.REMINDERS_ENABLED] ?: true,
             snoozeMinutes = prefs[Keys.SNOOZE_MINUTES] ?: 10,
@@ -53,6 +59,10 @@ class SettingsDataStore(
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         context.eyeCareDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    override suspend fun setAppTheme(theme: AppTheme) {
+        context.eyeCareDataStore.edit { it[Keys.APP_THEME] = theme.name }
     }
 
     override suspend fun setAppLanguage(language: AppLanguage) {

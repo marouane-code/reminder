@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyecare.app.di.AppContainer
 import com.eyecare.app.domain.model.AppLanguage
 import com.eyecare.app.domain.model.AppSettings
+import com.eyecare.app.domain.model.AppTheme
 import com.eyecare.app.domain.model.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,12 @@ class SettingsViewModel(
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
             container.settingsRepository.setThemeMode(mode)
+        }
+    }
+
+    fun setAppTheme(theme: AppTheme) {
+        viewModelScope.launch {
+            container.settingsRepository.setAppTheme(theme)
         }
     }
 

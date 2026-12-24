@@ -4,8 +4,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -80,31 +82,37 @@ fun EyeCareNavGraph(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 2.dp
-                ) {
-                    bottomNavItems.forEach { item ->
-                        val selected = currentRoute == item.route
-                        val labelText = when (item.route) {
-                            Screen.Dashboard.route -> appStrings.navHome
-                            Screen.Agenda.route -> appStrings.navAgenda
-                            Screen.Calendar.route -> appStrings.navCalendar
-                            Screen.Statistics.route -> appStrings.navStats
-                            Screen.Settings.route -> appStrings.navSettings
-                            else -> item.label
-                        }
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navigateTopLevel(item.route) },
-                            icon = { Icon(item.icon, contentDescription = labelText) },
-                            label = { Text(labelText) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                Column {
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        bottomNavItems.forEach { item ->
+                            val selected = currentRoute == item.route
+                            val labelText = when (item.route) {
+                                Screen.Dashboard.route -> appStrings.navHome
+                                Screen.Agenda.route -> appStrings.navAgenda
+                                Screen.Calendar.route -> appStrings.navCalendar
+                                Screen.Statistics.route -> appStrings.navStats
+                                Screen.Settings.route -> appStrings.navSettings
+                                else -> item.label
+                            }
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateTopLevel(item.route) },
+                                icon = { Icon(item.icon, contentDescription = labelText) },
+                                label = { Text(labelText) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -134,7 +142,7 @@ fun EyeCareNavGraph(
                         onOpenMedication = { id ->
                             navController.navigate(Screen.MedicationDetails.createRoute(id))
                         },
-                        onOpenAgenda = { navigateTopLevel(Screen.Agenda.route) },
+                        onOpenAgenda = { navigateTopLevel(Screen.Calendar.route) },
                         onOpenHistory = { navController.navigate(Screen.History.route) }
                     )
                 }

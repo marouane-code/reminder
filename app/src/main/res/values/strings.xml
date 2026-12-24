@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">EyeCare</string>
+    <string name="app_name">DIR DWA</string>
     <string name="notification_channel_name">Medication Reminders</string>
     <string name="notification_channel_description">Exact-time reminders for your scheduled medications and eye care treatments</string>
     <string name="action_mark_taken">Mark Taken</string>

@@ -47,6 +47,8 @@ fun AdherenceRing(
     strokeWidth: Dp = 10.dp,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
+    labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     label: String = "Adherence"
 ) {
     val clamped = percent.coerceIn(0f, 100f)
@@ -87,12 +89,12 @@ fun AdherenceRing(
                 text = "${clamped.toInt()}%",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = textColor
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = labelColor
             )
         }
     }

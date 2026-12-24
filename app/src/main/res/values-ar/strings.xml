@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">تذكير الأدوية</string>
+    <string name="app_name">DIR DWA</string>
     <string name="notification_channel_name">تنبيهات الأدوية</string>
     <string name="notification_channel_description">تنبيهات دقيقة لمواعيد أدوية العين والعلاجات المحددة</string>
     <string name="action_mark_taken">تم الأخذ</string>

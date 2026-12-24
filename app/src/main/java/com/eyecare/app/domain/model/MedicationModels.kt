@@ -38,6 +38,15 @@ enum class ThemeMode(val label: String) {
     DARK("Dark")
 }
 
+enum class AppTheme(val label: String, val previewHex: Long) {
+    OCEAN_TEAL("Ocean Teal", 0xFF0D7C7B),
+    FOREST_GREEN("Forest Green", 0xFF2E7D32),
+    MIDNIGHT_BLUE("Midnight Blue", 0xFF1E56A0),
+    LAVENDER_PURPLE("Lavender", 0xFF6B4FA2),
+    WARM_AMBER("Warm Amber", 0xFFB86B11),
+    ROSE_CORAL("Rose Coral", 0xFFC04851)
+}
+
 enum class AppLanguage(
     val code: String,
     val label: String,
@@ -136,6 +145,7 @@ data class DailyAdherencePoint(
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val appTheme: AppTheme = AppTheme.OCEAN_TEAL,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val remindersEnabled: Boolean = true,
     val snoozeMinutes: Int = 10,

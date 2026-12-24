@@ -32,7 +32,6 @@ data class BottomNavItem(
 
 val bottomNavItems: List<BottomNavItem> = listOf(
     BottomNavItem(Screen.Dashboard.route, "Home", Icons.Rounded.Dashboard),
-    BottomNavItem(Screen.Agenda.route, "Agenda", Icons.Rounded.EventNote),
     BottomNavItem(Screen.Calendar.route, "Calendar", Icons.Rounded.CalendarMonth),
     BottomNavItem(Screen.Statistics.route, "Stats", Icons.Rounded.InsertChart),
     BottomNavItem(Screen.Settings.route, "Settings", Icons.Rounded.Settings)

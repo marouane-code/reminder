@@ -190,6 +190,61 @@ fun MedicationFormScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Basic Info Section (First for quick entry)
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Medication Details",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        OutlinedTextField(
+                            value = state.name,
+                            onValueChange = viewModel::onNameChange,
+                            label = { Text("Medication name *") },
+                            placeholder = { Text("Enter prescription name") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = state.description,
+                            onValueChange = viewModel::onDescriptionChange,
+                            label = { Text("Description / notes (optional)") },
+                            placeholder = { Text("e.g., Right eye, dosage note from doctor") },
+                            minLines = 2,
+                            maxLines = 4,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (state.isEditMode) {
+                            Text(
+                                text = "Treatment Status",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TreatmentStatus.entries.forEach { st ->
+                                    FilterChip(
+                                        selected = state.status == st,
+                                        onClick = { viewModel.onStatusChange(st) },
+                                        label = { Text(st.label) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Live Preview + Photo & Color Section
             item {
                 Card(
@@ -334,61 +389,6 @@ fun MedicationFormScreen(
                                         )
                                         .clickable { viewModel.onColorChange(hex) }
                                 )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Basic Info Section
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = "Medication Details",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        OutlinedTextField(
-                            value = state.name,
-                            onValueChange = viewModel::onNameChange,
-                            label = { Text("Medication name *") },
-                            placeholder = { Text("Enter prescription name") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        OutlinedTextField(
-                            value = state.description,
-                            onValueChange = viewModel::onDescriptionChange,
-                            label = { Text("Description / notes (optional)") },
-                            placeholder = { Text("e.g., Right eye, dosage note from doctor") },
-                            minLines = 2,
-                            maxLines = 4,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        if (state.isEditMode) {
-                            Text(
-                                text = "Treatment Status",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TreatmentStatus.entries.forEach { st ->
-                                    FilterChip(
-                                        selected = state.status == st,
-                                        onClick = { viewModel.onStatusChange(st) },
-                                        label = { Text(st.label) }
-                                    )
-                                }
                             }
                         }
                     }

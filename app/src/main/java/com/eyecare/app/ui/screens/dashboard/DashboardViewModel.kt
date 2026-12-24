@@ -8,6 +8,7 @@ import com.eyecare.app.domain.model.AppSettings
 import com.eyecare.app.domain.model.DoseStatus
 import com.eyecare.app.domain.model.Medication
 import com.eyecare.app.domain.model.MedicationDose
+import com.eyecare.app.domain.model.TreatmentStatus
 import com.eyecare.app.domain.repository.MedicationRepository
 import com.eyecare.app.domain.repository.SettingsRepository
 import com.eyecare.app.domain.util.AdherenceCalculator
@@ -27,6 +28,8 @@ data class DashboardUiState(
     val medications: List<Medication> = emptyList(),
     val activeMedicationCount: Int = 0,
     val todayDoses: List<MedicationDose> = emptyList(),
+    val upcomingDoses: List<MedicationDose> = emptyList(),
+    val missedDoses: List<MedicationDose> = emptyList(),
     val summary: AdherenceSummary = AdherenceSummary(0, 0, 0, 0, 0, 0f),
     val nextDose: MedicationDose? = null,
     val nextCountdown: String? = null,
@@ -40,11 +43,21 @@ class DashboardViewModel(
 
     private val ticker = MutableStateFlow(LocalDateTime.now())
     private val today = LocalDate.now()
+    private var lastGeneratedDate = today
 
     init {
         viewModelScope.launch {
             while (true) {
-                ticker.value = LocalDateTime.now()
+                val now = LocalDateTime.now()
+                ticker.value = now
+                val currentDate = now.toLocalDate()
+                if (currentDate != lastGeneratedDate) {
+                    lastGeneratedDate = currentDate
+                    medicationRepository.generateDosesForDateRange(
+                        currentDate,
+                        currentDate.plusDays(14)
+                    )
+                }
                 delay(1000L)
             }
         }
@@ -56,21 +69,45 @@ class DashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = combine(
         ticker,
         medicationRepository.observeAllMedications(includeArchived = false),
-        medicationRepository.observeDosesForDate(today),
-        medicationRepository.observeDosesInRange(today, today.plusDays(14)),
+        medicationRepository.observeDosesInRange(today.minusDays(7), today.plusDays(14)),
         settingsRepository.settings
-    ) { now, allMeds, todayDoses, upcomingWindow, settings ->
-        val activeMeds = allMeds.filter { it.status == com.eyecare.app.domain.model.TreatmentStatus.ACTIVE }
+    ) { now, allMeds, windowDoses, settings ->
+        val currentToday = now.toLocalDate()
+        val activeMeds = allMeds.filter { it.status == TreatmentStatus.ACTIVE }
+        val activeWindowDoses = windowDoses.filter {
+            !it.medicationIsArchived && it.medicationStatus == TreatmentStatus.ACTIVE
+        }
+        val todayDoses = activeWindowDoses.filter { it.scheduledDateTime.toLocalDate() == currentToday }
+        val missedDoses = activeWindowDoses
+            .filter { it.status == DoseStatus.MISSED }
+            .sortedByDescending { it.scheduledDateTime }
+        val upcomingToday = todayDoses
+            .filter { it.status == DoseStatus.UPCOMING }
+            .sortedBy { it.scheduledDateTime }
+        val upcomingDoses = if (upcomingToday.isNotEmpty()) {
+            upcomingToday
+        } else {
+            activeWindowDoses
+                .filter {
+                    it.status == DoseStatus.UPCOMING &&
+                        !it.scheduledDateTime.isBefore(now) &&
+                        it.scheduledDateTime.toLocalDate() <= currentToday.plusDays(1)
+                }
+                .sortedBy { it.scheduledDateTime }
+                .take(5)
+        }
         val summary = AdherenceCalculator.summarize(todayDoses)
-        val nextDose = AdherenceCalculator.findNextUpcomingDose(upcomingWindow, now)
+        val nextDose = AdherenceCalculator.findNextUpcomingDose(activeWindowDoses, now)
         val countdown = nextDose?.let { AdherenceCalculator.formatCountdown(now, it.scheduledDateTime) }
 
         DashboardUiState(
             now = now,
-            today = now.toLocalDate(),
+            today = currentToday,
             medications = allMeds,
             activeMedicationCount = activeMeds.size,
             todayDoses = todayDoses,
+            upcomingDoses = upcomingDoses,
+            missedDoses = missedDoses,
             summary = summary,
             nextDose = nextDose,
             nextCountdown = countdown,

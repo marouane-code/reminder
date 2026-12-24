@@ -1,11 +1,17 @@
 package com.eyecare.app.ui.screens.settings
 
+import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -18,13 +24,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -41,20 +51,28 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eyecare.app.EyeCareApplication
 import com.eyecare.app.domain.model.AppLanguage
+import com.eyecare.app.domain.model.AppTheme
 import com.eyecare.app.domain.model.ThemeMode
+import com.eyecare.app.notifications.ReminderDiagnostics
 import com.eyecare.app.ui.localization.strings
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -66,13 +84,46 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val app = context.applicationContext as EyeCareApplication
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    val notifAllowed = app.container.notificationHelper.hasNotificationPermission()
-    val exactAlarmAllowed = app.container.alarmScheduler.canScheduleExactAlarms()
+    var diagnostics by remember {
+        mutableStateOf(
+            ReminderDiagnostics.collect(
+                context = context,
+                alarmScheduler = app.container.alarmScheduler,
+                notificationHelper = app.container.notificationHelper
+            )
+        )
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        diagnostics = ReminderDiagnostics.collect(
+            context = context,
+            alarmScheduler = app.container.alarmScheduler,
+            notificationHelper = app.container.notificationHelper
+        )
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                diagnostics = ReminderDiagnostics.collect(
+                    context = context,
+                    alarmScheduler = app.container.alarmScheduler,
+                    notificationHelper = app.container.notificationHelper
+                )
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showClearAllDialog by remember { mutableStateOf(false) }
     var rescheduledToast by remember { mutableStateOf(false) }
+    var testAlarmScheduled by remember { mutableStateOf(false) }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(
@@ -109,6 +160,51 @@ fun SettingsScreen(
                             ) {
                                 Text(strings.labelFor(mode))
                             }
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(
+                        text = strings.colorTheme,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AppTheme.entries.forEach { theme ->
+                            val selected = settings.appTheme == theme
+                            val swatchColor = Color(theme.previewHex)
+                            FilterChip(
+                                selected = selected,
+                                onClick = { viewModel.setAppTheme(theme) },
+                                leadingIcon = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clip(CircleShape)
+                                            .background(swatchColor)
+                                            .then(
+                                                if (selected) {
+                                                    Modifier.border(1.5.dp, Color.White, CircleShape)
+                                                } else {
+                                                    Modifier
+                                                }
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (selected) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Check,
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(11.dp)
+                                            )
+                                        }
+                                    }
+                                },
+                                label = { Text(strings.labelFor(theme)) }
+                            )
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -202,18 +298,30 @@ fun SettingsScreen(
                     SettingsActionRow(
                         icon = Icons.Rounded.Notifications,
                         title = strings.notificationPermission,
-                        subtitle = if (notifAllowed) "Granted" else "Not granted — tap to open settings",
+                        subtitle = if (diagnostics.postNotificationsGranted) {
+                            "Granted • Channel importance ${diagnostics.channelImportance}"
+                        } else {
+                            "Not granted — tap to allow or open settings"
+                        },
                         onClick = {
-                            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !diagnostics.postNotificationsGranted) {
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                }
+                                runCatching { context.startActivity(intent) }
                             }
-                            runCatching { context.startActivity(intent) }
                         }
                     )
                     SettingsActionRow(
                         icon = Icons.Rounded.Alarm,
                         title = strings.exactAlarmPermission,
-                        subtitle = if (exactAlarmAllowed) "Granted" else "Tap to enable exact timing",
+                        subtitle = if (diagnostics.canScheduleExactAlarms) {
+                            "Granted • ${diagnostics.scheduledAlarmsCount} alarms queued (5m early)"
+                        } else {
+                            "Denied — tap to enable exact timing"
+                        },
                         onClick = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                 val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
@@ -222,16 +330,49 @@ fun SettingsScreen(
                         }
                     )
                     SettingsActionRow(
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        title = "Battery Optimization",
+                        subtitle = if (diagnostics.ignoringBatteryOptimizations) {
+                            "Unrestricted — reliable background alarms"
+                        } else {
+                            "Optimized — tap to set Unrestricted for reliable alarms"
+                        },
+                        onClick = {
+                            ReminderDiagnostics.openBatteryOptimizationSettings(context)
+                        }
+                    )
+                    SettingsActionRow(
                         icon = Icons.Rounded.Refresh,
                         title = strings.syncAndReschedule,
                         subtitle = if (rescheduledToast) {
-                            "Alarms refreshed"
+                            val nextInfo = diagnostics.nextTriggerFormatted ?: "no future doses"
+                            "Refreshed • Next 5m-early alarm: $nextInfo"
                         } else {
-                            "Run maintenance and rebuild upcoming alarms"
+                            diagnostics.nextTriggerFormatted?.let {
+                                "Next 5m-early alarm: $it"
+                            } ?: "Run maintenance and rebuild upcoming alarms"
                         },
                         onClick = {
                             viewModel.rescheduleRemindersNow()
                             rescheduledToast = true
+                            diagnostics = ReminderDiagnostics.collect(
+                                context = context,
+                                alarmScheduler = app.container.alarmScheduler,
+                                notificationHelper = app.container.notificationHelper
+                            )
+                        }
+                    )
+                    SettingsActionRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        title = "Test 10s Exact Alarm",
+                        subtitle = if (testAlarmScheduled) {
+                            "Test alarm scheduled — notification will fire in 10 seconds"
+                        } else {
+                            "Verify AlarmManager + Receiver + Notification pipeline"
+                        },
+                        onClick = {
+                            app.container.alarmScheduler.scheduleTestAlarmInSeconds(10)
+                            testAlarmScheduled = true
                         }
                     )
                 }
@@ -265,7 +406,7 @@ fun SettingsScreen(
 
             item {
                 Text(
-                    text = "EyeCare v1.0.0 • Offline-first medication reminder.",
+                    text = "DIR DWA v1.0.0 • Offline-first medication reminder.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)

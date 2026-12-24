@@ -14,7 +14,7 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
     <application
-        android:name=".EyeCareApplication"
+        android:name="com.eyecare.app.EyeCareApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -23,10 +23,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.EyeCare"
-        tools:targetApi="36">
+        tools:targetApi="35">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.eyecare.app.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.EyeCare"
             android:windowSoftInputMode="adjustResize">
@@ -47,23 +47,21 @@
         </provider>
 
         <receiver
-            android:name=".notifications.MedicationAlarmReceiver"
+            android:name="com.eyecare.app.notifications.MedicationAlarmReceiver"
             android:enabled="true"
             android:exported="false" />
 
         <receiver
-            android:name=".notifications.DoseActionReceiver"
+            android:name="com.eyecare.app.notifications.DoseActionReceiver"
             android:enabled="true"
             android:exported="false" />
 
         <receiver
-            android:name=".notifications.BootAndTimeChangeReceiver"
-            android:directBootAware="true"
+            android:name="com.eyecare.app.notifications.BootAndTimeChangeReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

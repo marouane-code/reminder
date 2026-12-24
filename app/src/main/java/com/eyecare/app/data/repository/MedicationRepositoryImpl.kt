@@ -199,22 +199,10 @@ class MedicationRepositoryImpl(
     }
 
     override suspend fun undoDoseStatus(doseId: String) {
-        val dose = doseDao.getDoseById(doseId)?.toDomain() ?: return
-        val now = LocalDateTime.now()
-        val restoredStatus = if (dose.scheduledDateTime.isAfter(now)) {
-            DoseStatus.UPCOMING
-        } else {
-            // Keep as UPCOMING only if still within the same day window, otherwise mark MISSED
-            // Never automatically mark as TAKEN.
-            if (dose.scheduledDateTime.isAfter(now.minusHours(1))) {
-                DoseStatus.UPCOMING
-            } else {
-                DoseStatus.MISSED
-            }
-        }
+        doseDao.getDoseById(doseId)?.toDomain() ?: return
         doseDao.updateDoseStatus(
             doseId = doseId,
-            status = restoredStatus.name,
+            status = DoseStatus.UPCOMING.name,
             completionDateTime = null
         )
         onReminderSyncRequested.onMedicationChanged()

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.eyecare.app.domain.model.AppLanguage
+import com.eyecare.app.domain.model.AppTheme
 import com.eyecare.app.domain.model.DoseStatus
 import com.eyecare.app.domain.model.DurationUnit
 import com.eyecare.app.domain.model.ThemeMode
@@ -37,6 +38,8 @@ data class AppStrings(
     val history: String,
     val viewAll: String,
     val upcomingDoses: String,
+    val missedDoses: String,
+    val noUpcomingDoses: String,
 
     // Statuses & Actions
     val statusUpcoming: String,
@@ -100,6 +103,7 @@ data class AppStrings(
     val settingsTitle: String,
     val appearanceAndFormat: String,
     val themeMode: String,
+    val colorTheme: String,
     val language: String,
     val remindersAndAlarms: String,
     val enableReminders: String,
@@ -122,7 +126,13 @@ data class AppStrings(
     val eraseAll: String,
     val themeSystem: String,
     val themeLight: String,
-    val themeDark: String
+    val themeDark: String,
+    val themeOceanTeal: String,
+    val themeForestGreen: String,
+    val themeMidnightBlue: String,
+    val themeLavenderPurple: String,
+    val themeWarmAmber: String,
+    val themeRoseCoral: String
 ) {
     fun labelFor(doseStatus: DoseStatus): String = when (doseStatus) {
         DoseStatus.UPCOMING -> statusUpcoming
@@ -156,10 +166,19 @@ data class AppStrings(
         ThemeMode.LIGHT -> themeLight
         ThemeMode.DARK -> themeDark
     }
+
+    fun labelFor(theme: AppTheme): String = when (theme) {
+        AppTheme.OCEAN_TEAL -> themeOceanTeal
+        AppTheme.FOREST_GREEN -> themeForestGreen
+        AppTheme.MIDNIGHT_BLUE -> themeMidnightBlue
+        AppTheme.LAVENDER_PURPLE -> themeLavenderPurple
+        AppTheme.WARM_AMBER -> themeWarmAmber
+        AppTheme.ROSE_CORAL -> themeRoseCoral
+    }
 }
 
 val EnglishStrings = AppStrings(
-    appName = "EyeCare",
+    appName = "DIR DWA",
     navHome = "Home",
     navAgenda = "Agenda",
     navCalendar = "Calendar",
@@ -177,12 +196,14 @@ val EnglishStrings = AppStrings(
     noMedicationsYet = "No medications added yet",
     createFirstMedication = "Create your first personalized medication schedule with custom reminders, photos, and colors.",
     enableNotificationsTitle = "Enable reminder notifications",
-    enableNotificationsSub = "Allow notifications so EyeCare can alert you at exact dose times.",
+    enableNotificationsSub = "Allow notifications so DIR DWA can alert you at exact dose times.",
     allow = "Allow",
     quickAddMedication = "Quick add medication",
     history = "History",
     viewAll = "View All",
     upcomingDoses = "Upcoming Doses",
+    missedDoses = "Missed Doses",
+    noUpcomingDoses = "All caught up! No upcoming doses right now.",
     statusUpcoming = "Upcoming",
     statusTaken = "Taken",
     statusMissed = "Missed",
@@ -236,6 +257,7 @@ val EnglishStrings = AppStrings(
     settingsTitle = "Settings",
     appearanceAndFormat = "Appearance & Format",
     themeMode = "Theme Mode",
+    colorTheme = "Color Theme",
     language = "Language",
     remindersAndAlarms = "Reminders & Alarms",
     enableReminders = "Enable reminders",
@@ -258,11 +280,17 @@ val EnglishStrings = AppStrings(
     eraseAll = "Erase All",
     themeSystem = "System",
     themeLight = "Light",
-    themeDark = "Dark"
+    themeDark = "Dark",
+    themeOceanTeal = "Ocean Teal",
+    themeForestGreen = "Forest Green",
+    themeMidnightBlue = "Midnight Blue",
+    themeLavenderPurple = "Lavender",
+    themeWarmAmber = "Warm Amber",
+    themeRoseCoral = "Rose Coral"
 )
 
 val ArabicStrings = AppStrings(
-    appName = "تذكير الأدوية",
+    appName = "DIR DWA",
     navHome = "الرئيسية",
     navAgenda = "الأجندة",
     navCalendar = "التقويم",
@@ -286,6 +314,8 @@ val ArabicStrings = AppStrings(
     history = "السجل",
     viewAll = "عرض الكل",
     upcomingDoses = "الجرعات القادمة",
+    missedDoses = "الجرعات الفائتة",
+    noUpcomingDoses = "كل شيء على ما يرام! لا توجد جرعات قادمة حالياً.",
     statusUpcoming = "قادمة",
     statusTaken = "تم الأخذ",
     statusMissed = "فائتة",
@@ -339,6 +369,7 @@ val ArabicStrings = AppStrings(
     settingsTitle = "الإعدادات",
     appearanceAndFormat = "المظهر والتنسيق",
     themeMode = "نمط المظهر",
+    colorTheme = "لون المظهر",
     language = "اللغة",
     remindersAndAlarms = "التنبيهات والإنذارات",
     enableReminders = "تفعيل التنبيهات",
@@ -361,11 +392,17 @@ val ArabicStrings = AppStrings(
     eraseAll = "مسح الكل",
     themeSystem = "النظام",
     themeLight = "فاتح",
-    themeDark = "داكن"
+    themeDark = "داكن",
+    themeOceanTeal = "أزرق مخضر",
+    themeForestGreen = "أخضر غابوي",
+    themeMidnightBlue = "أزرق ليلي",
+    themeLavenderPurple = "بنفسجي",
+    themeWarmAmber = "عنبري دافئ",
+    themeRoseCoral = "وردي مرجاني"
 )
 
 val FrenchStrings = AppStrings(
-    appName = "EyeCare",
+    appName = "DIR DWA",
     navHome = "Accueil",
     navAgenda = "Agenda",
     navCalendar = "Calendrier",
@@ -389,6 +426,8 @@ val FrenchStrings = AppStrings(
     history = "Historique",
     viewAll = "Voir tout",
     upcomingDoses = "Prochaines doses",
+    missedDoses = "Doses manquées",
+    noUpcomingDoses = "Tout est à jour ! Aucune dose à venir pour le moment.",
     statusUpcoming = "À venir",
     statusTaken = "Pris",
     statusMissed = "Manqué",
@@ -442,6 +481,7 @@ val FrenchStrings = AppStrings(
     settingsTitle = "Paramètres",
     appearanceAndFormat = "Apparence & Format",
     themeMode = "Thème",
+    colorTheme = "Couleur du thème",
     language = "Langue",
     remindersAndAlarms = "Rappels & Alarmes",
     enableReminders = "Activer les rappels",
@@ -464,11 +504,17 @@ val FrenchStrings = AppStrings(
     eraseAll = "Tout effacer",
     themeSystem = "Système",
     themeLight = "Clair",
-    themeDark = "Sombre"
+    themeDark = "Sombre",
+    themeOceanTeal = "Turquoise Océan",
+    themeForestGreen = "Vert Forêt",
+    themeMidnightBlue = "Bleu Nuit",
+    themeLavenderPurple = "Lavande",
+    themeWarmAmber = "Ambre Chaud",
+    themeRoseCoral = "Rose Corail"
 )
 
 val DarijaStrings = AppStrings(
-    appName = "EyeCare - دواك فالموقت",
+    appName = "DIR DWA - دواك فالموقت",
     navHome = "الرئيسية",
     navAgenda = "المواعيد",
     navCalendar = "التقويم",
@@ -492,6 +538,8 @@ val DarijaStrings = AppStrings(
     history = "السجل",
     viewAll = "شوف كلشي",
     upcomingDoses = "الدوايات الماجيين",
+    missedDoses = "الدوايات اللي فاتوك",
+    noUpcomingDoses = "كلشي مزيان! ما كاين حتى دوا ماجي دابا.",
     statusUpcoming = "ماجي",
     statusTaken = "خديتو",
     statusMissed = "فاتك",
@@ -545,6 +593,7 @@ val DarijaStrings = AppStrings(
     settingsTitle = "الإعدادات",
     appearanceAndFormat = "المظهر واللغة",
     themeMode = "نوع المظهر",
+    colorTheme = "لون المظهر",
     language = "اللغة",
     remindersAndAlarms = "التنبيهات والفيقات",
     enableReminders = "تفعيل التنبيهات",
@@ -567,7 +616,13 @@ val DarijaStrings = AppStrings(
     eraseAll = "مسح كلشي",
     themeSystem = "السيستيم",
     themeLight = "ضاوي",
-    themeDark = "مضلَم"
+    themeDark = "مضلَم",
+    themeOceanTeal = "أزرق مخضر",
+    themeForestGreen = "أخضر",
+    themeMidnightBlue = "أزرق غامق",
+    themeLavenderPurple = "موف",
+    themeWarmAmber = "ليموني دافئ",
+    themeRoseCoral = "وردي"
 )
 
 fun getAppStrings(appLanguage: AppLanguage): AppStrings {

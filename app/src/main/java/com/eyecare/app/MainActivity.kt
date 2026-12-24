@@ -49,7 +49,10 @@ class MainActivity : ComponentActivity() {
                 LocalAppStrings provides appStrings,
                 LocalLayoutDirection provides layoutDirection
             ) {
-                EyeCareTheme(themeMode = settings.themeMode) {
+                EyeCareTheme(
+                    themeMode = settings.themeMode,
+                    appTheme = settings.appTheme
+                ) {
                     EyeCareNavGraph(
                         container = container,
                         initialMedicationId = deepLinkMedicationId,

@@ -4,13 +4,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Upper-right half of the medication capsule -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,31C38,31 24.7,41.1 19,54C24.7,66.9 38,77 54,77C70,77 83.3,66.9 89,54C83.3,41.1 70,31 54,31Z" />
+        android:pathData="M46.22,46.22 L54.71,37.73 A11,11 0 0,1 70.27,53.29 L61.78,61.78 Z" />
+    <!-- Lower-left half of the medication capsule -->
     <path
-        android:fillColor="#0D7C7B"
-        android:pathData="M54,40C46.3,40 40,46.3 40,54C40,61.7 46.3,68 54,68C61.7,68 68,61.7 68,54C68,46.3 61.7,40 54,40Z" />
+        android:fillColor="#99E2DF"
+        android:pathData="M61.78,61.78 L53.29,70.27 A11,11 0 0,1 37.73,54.71 L46.22,46.22 Z" />
+    <!-- Subtle highlight on the upper-right half -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,46.5C50.9,51.2 48.5,53.9 48.5,56.5C48.5,59.5 51,62 54,62C57,62 59.5,59.5 59.5,56.5C59.5,53.9 57.1,51.2 54,46.5Z" />
+        android:strokeColor="#E0F2F1"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M51.17,48.34 L57.54,41.98" />
 </vector>
